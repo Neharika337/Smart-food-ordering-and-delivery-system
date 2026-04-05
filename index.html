@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Food Menu</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+body{
+font-family:Arial;
+background:#f4f4f4;
+margin:0;
+}
+
+.navbar{
+background:#ff5722;
+color:white;
+padding:15px 25px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:10px;
+position:sticky;
+top:0;
+z-index:100;
+box-shadow:0 2px 8px rgba(0,0,0,0.2);
+}
+
+.navbar .brand{ font-size:22px; font-weight:bold; letter-spacing:1px; }
+
+.navbar .nav-links a{
+color:white;
+text-decoration:none;
+margin-left:20px;
+font-weight:bold;
+font-size:14px;
+}
+
+.navbar .nav-links a:hover{ text-decoration:underline; }
+
+.cart-icon{ position:relative; display:inline-block; }
+
+.cart-count{
+position:absolute;
+top:-8px;
+right:-10px;
+background:white;
+color:#ff5722;
+border-radius:50%;
+width:18px;
+height:18px;
+font-size:11px;
+font-weight:bold;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+/* OFFER BANNER */
+.offer-banner{
+position:relative;
+width:100%;
+overflow:hidden;
+background:#1a1a2e;
+}
+
+.banner-track{
+display:flex;
+transition:transform 0.6s ease;
+}
+
+.banner-slide{
+min-width:100%;
+padding:25px 20px;
+text-align:center;
+color:white;
+}
+
+.banner-slide.s1{ background:linear-gradient(135deg, #e53935, #ff5722); }
+.banner-slide.s2{ background:linear-gradient(135deg, #1565c0, #0288d1); }
+.banner-slide.s3{ background:linear-gradient(135deg, #2e7d32, #43a047); }
+.banner-slide.s4{ background:linear-gradient(135deg, #6a1b9a, #ab47bc); }
+
+.banner-slide h2{ font-size:22px; margin-bottom:6px; }
+.banner-slide p{ font-size:14px; opacity:0.9; margin-bottom:12px; }
+
+.banner-code{
+display:inline-block;
+background:rgba(255,255,255,0.2);
+border:2px dashed white;
+padding:6px 18px;
+border-radius:25px;
+font-size:15px;
+font-weight:bold;
+letter-spacing:2px;
+cursor:pointer;
+transition:background 0.2s;
+}
+
+.banner-code:hover{
+background:rgba(255,255,255,0.35);
+}
+
+.banner-dots{
+position:absolute;
+bottom:8px;
+left:50%;
+transform:translateX(-50%);
+display:flex;
+gap:6px;
+}
+
+.dot{
+width:8px;
+height:8px;
+border-radius:50%;
+background:rgba(255,255,255,0.5);
+cursor:pointer;
+transition:background 0.3s;
+}
+
+.dot.active{ background:white; }
+
+.banner-arrow{
+position:absolute;
+top:50%;
+transform:translateY(-50%);
+background:rgba(255,255,255,0.2);
+border:none;
+color:white;
+width:32px;
+height:32px;
+border-radius:50%;
+cursor:pointer;
+font-size:16px;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.banner-arrow.left{ left:10px; }
+.banner-arrow.right{ right:10px; }
+.banner-arrow:hover{ background:rgba(255,255,255,0.4); }
+
+/* HERO */
+.hero{
+background:linear-gradient(135deg, #ff5722, #ff8a50);
+color:white;
+padding:35px 25px;
+text-align:center;
+}
+
+.hero h1{ font-size:26px; margin-bottom:8px; }
+.hero p{ font-size:14px; opacity:0.9; margin-bottom:18px; }
+
+.search-bar{ display:flex; justify-content:center; }
+
+.search-bar input{
+padding:12px 20px;
+width:100%;
+max-width:500px;
+border:none;
+border-radius:30px 0 0 30px;
+font-size:15px;
+outline:none;
+}
+
+.search-bar button{
+padding:12px 20px;
+background:#333;
+color:white;
+border:none;
+border-radius:0 30px 30px 0;
+cursor:pointer;
+font-size:15px;
+}
+
+.categories{
+padding:20px 25px 10px;
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+}
+
+.categories button{
+padding:9px 18px;
+background:white;
+color:#ff5722;
+border:2px solid #ff5722;
+cursor:pointer;
+border-radius:25px;
+font-size:13px;
+font-weight:bold;
+transition:all 0.2s;
+}
+
+.categories button:hover,
+.categories button.active{
+background:#ff5722;
+color:white;
+}
+
+.section-title{
+padding:10px 25px;
+font-size:18px;
+font-weight:bold;
+color:#333;
+}
+
+.food-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
+gap:20px;
+padding:10px 25px 30px;
+}
+
+.food-card{
+background:white;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+overflow:hidden;
+transition:transform 0.2s, box-shadow 0.2s;
+}
+
+.food-card:hover{
+transform:translateY(-4px);
+box-shadow:0 6px 16px rgba(0,0,0,0.15);
+}
+
+.food-card img{ width:100%; height:160px; object-fit:cover; }
+.food-card-body{ padding:12px; }
+.food-card-body h3{ font-size:15px; margin-bottom:4px; color:#333; }
+
+.food-meta{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin:6px 0;
+}
+
+.food-price{ font-size:15px; font-weight:bold; color:#ff5722; }
+
+.rating{
+background:#48c479;
+color:white;
+font-size:12px;
+font-weight:bold;
+padding:3px 7px;
+border-radius:5px;
+}
+
+.food-category-tag{ font-size:11px; color:gray; margin-bottom:8px; text-transform:capitalize; }
+
+.add-btn{
+width:100%;
+padding:10px;
+background:#ff5722;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-size:14px;
+font-weight:bold;
+transition:background 0.2s;
+}
+
+.add-btn:hover{ background:#e64a19; }
+.add-btn.added{ background:#48c479; }
+
+.empty-msg{
+text-align:center;
+color:gray;
+padding:60px 20px;
+font-size:16px;
+grid-column:1/-1;
+}
+
+.footer{
+background:#333;
+color:white;
+text-align:center;
+padding:20px;
+font-size:13px;
+margin-top:20px;
+}
+
+/* COPIED TOAST */
+.copy-toast{
+position:fixed;
+bottom:30px;
+left:50%;
+transform:translateX(-50%);
+background:#333;
+color:white;
+padding:10px 22px;
+border-radius:25px;
+font-size:14px;
+font-weight:bold;
+opacity:0;
+transition:opacity 0.3s;
+z-index:9999;
+pointer-events:none;
+}
+.copy-toast.show{ opacity:1; }
+
+@media(max-width:600px){
+.hero h1{ font-size:20px; }
+.food-grid{ grid-template-columns:repeat(auto-fill, minmax(160px, 1fr)); gap:15px; padding:10px 15px 20px; }
+.categories{ padding:15px 15px 5px; }
+.section-title{ padding:10px 15px; }
+.navbar .brand{ font-size:18px; }
+.banner-slide h2{ font-size:18px; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="navbar">
+<div class="brand">🍔 FoodMenu</div>
+<div class="nav-links">
+<a href="index.html">Home</a>
+<a href="cart.html" class="cart-icon">🛒 Cart <span class="cart-count" id="cartCount">0</span></a>
+<a href="order-history.html">Orders</a>
+<a href="profile.html">👤 Profile</a>
+<a href="login.html" onclick="logout()">Logout</a>
+</div>
+</div>
+
+<!-- OFFER BANNER -->
+<div class="offer-banner">
+<div class="banner-track" id="bannerTrack">
+<div class="banner-slide s1">
+<h2>🔥 50% OFF on Biryani!</h2>
+<p>Limited time offer — Order now and save big</p>
+<span class="banner-code" onclick="copyCode('BIRYANI50')" title="Click to copy">USE: BIRYANI50</span>
+</div>
+<div class="banner-slide s2">
+<h2>🍕 Free Delivery on Pizza!</h2>
+<p>Order any pizza above ₹200 and get free delivery</p>
+<span class="banner-code" onclick="copyCode('FREESHIP')" title="Click to copy">USE: FREESHIP</span>
+</div>
+<div class="banner-slide s3">
+<h2>🥞 Breakfast Combo Deal!</h2>
+<p>Order 2 breakfast items and get 20% off</p>
+<span class="banner-code" onclick="copyCode('BFAST20')" title="Click to copy">USE: BFAST20</span>
+</div>
+<div class="banner-slide s4">
+<h2>🎉 New User Offer!</h2>
+<p>First order gets flat ₹100 off on orders above ₹300</p>
+<span class="banner-code" onclick="copyCode('NEWUSER100')" title="Click to copy">USE: NEWUSER100</span>
+</div>
+</div>
+<button class="banner-arrow left" onclick="moveBanner(-1)">‹</button>
+<button class="banner-arrow right" onclick="moveBanner(1)">›</button>
+<div class="banner-dots" id="bannerDots"></div>
+</div>
+
+<!-- COPY TOAST -->
+<div class="copy-toast" id="copyToast">✅ Coupon copied!</div>
+
+<!-- HERO -->
+<div class="hero">
+<h1>Hungry? We've got you covered 🍽️</h1>
+<p>Order food from the best menu items near you</p>
+<div class="search-bar">
+<input type="text" id="search" placeholder="Search for food..." onkeyup="searchFood()">
+<button>🔍</button>
+</div>
+</div>
+
+<div class="categories">
+<button class="active" onclick="filterFood('all', this)">🍽️ All</button>
+<button onclick="filterFood('breakfast', this)">🥞 Breakfast</button>
+<button onclick="filterFood('fastfood', this)">🍕 Fast Food</button>
+<button onclick="filterFood('biryani', this)">🍛 Biryani</button>
+<button onclick="filterFood('drinks', this)">🥤 Drinks</button>
+<button onclick="filterFood('starters', this)">🥗 Starters</button>
+<button onclick="filterFood('desserts', this)">🍨 Desserts</button>
+</div>
+
+<div class="section-title" id="sectionTitle">All Items</div>
+<div class="food-grid" id="food-list"></div>
+
+<div class="footer">© 2026 FoodMenu App. All rights reserved.</div>
+
+<script>
+
+if(!localStorage.getItem("userEmail")){
+window.location.href = "login.html";
+}
+
+/* BANNER */
+let currentSlide = 0;
+const totalSlides = 4;
+
+function buildDots(){
+const dots = document.getElementById("bannerDots");
+dots.innerHTML = "";
+for(let i = 0; i < totalSlides; i++){
+dots.innerHTML += `<div class="dot ${i===0?'active':''}" onclick="goToSlide(${i})"></div>`;
+}
+}
+
+function goToSlide(index){
+currentSlide = index;
+document.getElementById("bannerTrack").style.transform = `translateX(-${currentSlide * 100}%)`;
+document.querySelectorAll(".dot").forEach((d,i) => d.classList.toggle("active", i === currentSlide));
+}
+
+function moveBanner(dir){
+currentSlide = (currentSlide + dir + totalSlides) % totalSlides;
+goToSlide(currentSlide);
+}
+
+/* Copy coupon code to clipboard */
+function copyCode(code){
+navigator.clipboard.writeText(code).then(() => {
+const toast = document.getElementById("copyToast");
+toast.classList.add("show");
+setTimeout(() => toast.classList.remove("show"), 2000);
+});
+}
+
+buildDots();
+setInterval(() => moveBanner(1), 3000);
+
+/* ---- FOODS ---- */
+
+const defaultFoods = [
+{name:"Maggi", price:50, image:"images/maggi.jpg", category:"fastfood", rating:"4.2"},
+{name:"Pizza", price:120, image:"images/pizza.jpg", category:"fastfood", rating:"4.5"},
+{name:"Burger", price:80, image:"images/burger.jpg", category:"fastfood", rating:"4.3"},
+{name:"Pasta", price:130, image:"images/pasta.jpg", category:"fastfood", rating:"4.1"},
+{name:"White Sauce Pasta", price:150, image:"images/white sauce pasta.jpg", category:"fastfood", rating:"4.4"},
+{name:"Dosa", price:60, image:"images/dosa.jpg", category:"breakfast", rating:"4.6"},
+{name:"Idly", price:40, image:"images/idly.jpg", category:"breakfast", rating:"4.4"},
+{name:"Pongal", price:70, image:"images/pongal.jpg", category:"breakfast", rating:"4.3"},
+{name:"Upma", price:50, image:"images/upma.jpg", category:"breakfast", rating:"4.2"},
+{name:"Veg Biryani", price:150, image:"images/mutton biryani.jpg", category:"biryani", rating:"4.5"},
+{name:"Chicken Biryani", price:200, image:"images/Chicken biryani.jpg", category:"biryani", rating:"4.8"},
+{name:"mutton biryani", price:320, image:"images/mutton biryani.jpg", category:"biryani", rating:"4.8"},
+{name:"Tea", price:20, image:"images/tea.jpg", category:"drinks", rating:"4.0"},
+{name:"Coffee", price:30, image:"images/coffee.jpg", category:"drinks", rating:"4.3"},
+{name:"Gobi Manchurian", price:280, image:"images/gobi manchurian.jpg", category:"starters", rating:"4.5"},
+{name:"Paneer Tikka", price:300, image:"images/paneer tikka.jpg", category:"starters", rating:"4.7"},
+{name:"mutton tikka", price:350, image:"images/mutton tikka.jpg", category:"starters", rating:"4.6"},
+{name:"Gulab Jamun", price:80, image:"images/gulab jamun.jpg", category:"desserts", rating:"4.8"},
+{name:"Chocolate Ice Cream", price:60, image:"images/chocolate-ice-cream.jpg", category:"desserts", rating:"4.7"},
+{name:"bonda", price:40, image:"images/bonda.jpg", category:"breakfast", rating:"4.7"}
+];
+
+let foods = [...defaultFoods];
+
+function logout(){
+localStorage.removeItem("userEmail");
+localStorage.removeItem("cart");
+}
+
+function updateCartCount(){
+const cart = JSON.parse(localStorage.getItem("cart")) || [];
+document.getElementById("cartCount").innerText = cart.length;
+}
+
+function fixImagePath(food){
+if(!food.image || food.image.trim() === ""){
+return "images/" + food.name.toLowerCase() + ".jpg";
+}
+if(food.image.startsWith("images/")){
+return food.image;
+}
+if(food.image.includes("localhost:5000/images/")){
+return food.image.replace(/^.*localhost:5000\//, "");
+}
+if(!food.image.includes("/") && !food.image.startsWith("http")){
+return "images/" + food.image;
+}
+return food.image;
+}
+
+function displayFoods(foodItems){
+const foodList = document.getElementById("food-list");
+foodList.innerHTML = "";
+if(foodItems.length === 0){
+foodList.innerHTML = `<div class="empty-msg">😔 No items found</div>`;
+return;
+}
+foodItems.forEach(food => {
+const card = document.createElement("div");
+card.className = "food-card";
+
+const imgSrc = fixImagePath(food);
+const localFallback = "images/" + food.name.toLowerCase() + ".jpg";
+
+card.innerHTML = `
+<img src="${imgSrc}" alt="${food.name}">
+<div class="food-card-body">
+<div class="food-category-tag">${food.category || "uncategorized"}</div>
+<h3>${food.name}</h3>
+<div class="food-meta">
+<span class="food-price">₹${food.price}</span>
+<span class="rating">⭐ ${food.rating || "4.0"}</span>
+</div>
+<button class="add-btn" onclick="addToCart('${food.name}', ${food.price}, this)">+ Add to Cart</button>
+</div>
+`;
+
+const img = card.querySelector("img");
+img.onerror = function(){
+if(this.src.indexOf(localFallback) === -1){
+this.src = localFallback;
+this.onerror = function(){
+this.src = "https://via.placeholder.com/300x160?text=" + encodeURIComponent(food.name);
+this.onerror = null;
+};
+} else {
+this.src = "https://via.placeholder.com/300x160?text=" + encodeURIComponent(food.name);
+this.onerror = null;
+}
+};
+
+foodList.appendChild(card);
+});
+}
+
+function filterFood(category, btn){
+document.querySelectorAll(".categories button").forEach(b => b.classList.remove("active"));
+if(btn) btn.classList.add("active");
+const filtered = category === "all" ? foods : foods.filter(f => f.category === category);
+const title = category === "all" ? "All Items" : btn.innerText.split(" ").slice(1).join(" ");
+document.getElementById("sectionTitle").innerText = `${title} (${filtered.length})`;
+displayFoods(filtered);
+}
+
+function searchFood(){
+const search = document.getElementById("search").value.toLowerCase();
+const filtered = foods.filter(f => f.name.toLowerCase().includes(search));
+document.getElementById("sectionTitle").innerText = `Search Results (${filtered.length})`;
+displayFoods(filtered);
+}
+
+function addToCart(name, price, btn){
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+cart.push({ name, price });
+localStorage.setItem("cart", JSON.stringify(cart));
+updateCartCount();
+btn.innerText = "✔ Added!";
+btn.classList.add("added");
+setTimeout(() => {
+btn.innerText = "+ Add to Cart";
+btn.classList.remove("added");
+}, 1500);
+}
+
+function loadFoodsFromServer(){
+fetch("http://localhost:5000/foods")
+.then(res => res.json())
+.then(serverFoods => {
+const availableFoods = serverFoods.filter(f => f.available !== false);
+const serverNames = availableFoods.map(f => f.name.toLowerCase());
+const filteredDefaults = defaultFoods.filter(f => !serverNames.includes(f.name.toLowerCase()));
+foods = [...filteredDefaults, ...availableFoods];
+document.getElementById("sectionTitle").innerText = `All Items (${foods.length})`;
+displayFoods(foods);
+updateCartCount();
+})
+.catch(() => {
+foods = [...defaultFoods];
+document.getElementById("sectionTitle").innerText = `All Items (${foods.length})`;
+displayFoods(foods);
+updateCartCount();
+});
+}
+
+loadFoodsFromServer();
+
+</script>
+</body>
+</html>

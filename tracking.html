@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Track Order</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+body{
+font-family:Arial;
+background:#f4f4f4;
+margin:0;
+}
+
+.navbar{
+background:#ff5722;
+color:white;
+padding:15px 25px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:10px;
+position:sticky;
+top:0;
+z-index:100;
+box-shadow:0 2px 8px rgba(0,0,0,0.2);
+}
+
+.navbar .brand{ font-size:20px; font-weight:bold; }
+.navbar a{ color:white; text-decoration:none; font-weight:bold; font-size:14px; }
+
+.container{
+padding:20px;
+max-width:700px;
+margin:0 auto;
+}
+
+/* MAP BOX */
+.map-box{
+background:white;
+border-radius:16px;
+overflow:hidden;
+box-shadow:0 4px 12px rgba(0,0,0,0.15);
+margin-bottom:20px;
+position:relative;
+height:280px;
+background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+}
+
+.map-roads{
+position:absolute;
+top:0; left:0;
+width:100%; height:100%;
+}
+
+/* Animated delivery bike */
+.bike{
+position:absolute;
+font-size:30px;
+animation: moveBike 8s linear infinite;
+top:45%;
+}
+
+@keyframes moveBike{
+0%{ left:5%; }
+100%{ left:85%; }
+}
+
+.map-label{
+position:absolute;
+background:white;
+padding:6px 12px;
+border-radius:20px;
+font-size:12px;
+font-weight:bold;
+box-shadow:0 2px 6px rgba(0,0,0,0.15);
+}
+
+.label-start{
+top:40%;
+left:3%;
+color:#ff5722;
+}
+
+.label-end{
+top:40%;
+right:3%;
+color:#48c479;
+}
+
+.map-road{
+position:absolute;
+top:52%;
+left:5%;
+right:5%;
+height:6px;
+background:#bdbdbd;
+border-radius:3px;
+}
+
+.map-road-fill{
+height:100%;
+background:#ff5722;
+border-radius:3px;
+animation: fillRoad 8s linear infinite;
+}
+
+@keyframes fillRoad{
+0%{ width:0%; }
+100%{ width:100%; }
+}
+
+.eta-badge{
+position:absolute;
+top:15px;
+right:15px;
+background:#ff5722;
+color:white;
+padding:8px 15px;
+border-radius:25px;
+font-size:13px;
+font-weight:bold;
+box-shadow:0 2px 8px rgba(255,87,34,0.4);
+}
+
+/* DELIVERY PERSON */
+.delivery-card{
+background:white;
+border-radius:12px;
+padding:18px;
+margin-bottom:15px;
+box-shadow:0 2px 8px rgba(0,0,0,0.08);
+display:flex;
+align-items:center;
+gap:15px;
+}
+
+.delivery-avatar{
+width:55px;
+height:55px;
+background:linear-gradient(135deg, #ff5722, #ff8a50);
+border-radius:50%;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:24px;
+flex-shrink:0;
+}
+
+.delivery-info{ flex:1; }
+.delivery-info h3{ font-size:16px; color:#333; margin-bottom:3px; }
+.delivery-info p{ font-size:13px; color:gray; }
+
+.call-btn{
+background:#48c479;
+color:white;
+border:none;
+padding:10px 18px;
+border-radius:25px;
+cursor:pointer;
+font-size:13px;
+font-weight:bold;
+display:flex;
+align-items:center;
+gap:5px;
+}
+
+.call-btn:hover{ background:#3dae69; }
+
+/* TRACKING STEPS */
+.tracking-card{
+background:white;
+border-radius:12px;
+padding:18px;
+margin-bottom:15px;
+box-shadow:0 2px 8px rgba(0,0,0,0.08);
+}
+
+.tracking-card h3{
+color:#333;
+font-size:15px;
+margin-bottom:18px;
+border-bottom:1px solid #eee;
+padding-bottom:8px;
+}
+
+.track-steps{
+position:relative;
+padding-left:30px;
+}
+
+.track-line{
+position:absolute;
+left:11px;
+top:10px;
+bottom:10px;
+width:3px;
+background:#eee;
+border-radius:3px;
+}
+
+.track-step{
+position:relative;
+margin-bottom:20px;
+}
+
+.track-step:last-child{ margin-bottom:0; }
+
+.step-dot{
+position:absolute;
+left:-26px;
+top:2px;
+width:18px;
+height:18px;
+border-radius:50%;
+background:#eee;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:10px;
+border:2px solid #eee;
+}
+
+.step-dot.done{
+background:#48c479;
+border-color:#48c479;
+color:white;
+}
+
+.step-dot.active{
+background:#ff5722;
+border-color:#ff5722;
+color:white;
+animation:pulse 1.5s infinite;
+}
+
+@keyframes pulse{
+0%{ box-shadow:0 0 0 0 rgba(255,87,34,0.4); }
+70%{ box-shadow:0 0 0 8px rgba(255,87,34,0); }
+100%{ box-shadow:0 0 0 0 rgba(255,87,34,0); }
+}
+
+.step-title{
+font-size:14px;
+font-weight:bold;
+color:#333;
+}
+
+.step-title.done{ color:#48c479; }
+.step-title.active{ color:#ff5722; }
+.step-title.pending{ color:#bbb; }
+
+.step-time{
+font-size:12px;
+color:gray;
+margin-top:2px;
+}
+
+/* ORDER SUMMARY */
+.order-summary{
+background:white;
+border-radius:12px;
+padding:18px;
+margin-bottom:15px;
+box-shadow:0 2px 8px rgba(0,0,0,0.08);
+}
+
+.order-summary h3{
+color:#333;
+font-size:15px;
+margin-bottom:12px;
+border-bottom:1px solid #eee;
+padding-bottom:8px;
+}
+
+.summary-row{
+display:flex;
+justify-content:space-between;
+font-size:14px;
+padding:5px 0;
+color:#555;
+}
+
+.summary-total{
+display:flex;
+justify-content:space-between;
+font-size:15px;
+font-weight:bold;
+color:#333;
+margin-top:8px;
+padding-top:8px;
+border-top:2px solid #eee;
+}
+
+/* TIMER */
+.timer-box{
+background:linear-gradient(135deg, #ff5722, #ff8a50);
+border-radius:12px;
+padding:20px;
+text-align:center;
+color:white;
+margin-bottom:15px;
+box-shadow:0 4px 12px rgba(255,87,34,0.3);
+}
+
+.timer-box h3{ font-size:14px; opacity:0.9; margin-bottom:8px; }
+.timer-number{ font-size:42px; font-weight:bold; letter-spacing:3px; }
+.timer-label{ font-size:13px; opacity:0.8; margin-top:5px; }
+
+@media(max-width:480px){
+.delivery-card{ flex-wrap:wrap; }
+.map-box{ height:220px; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="navbar">
+<div class="brand">🛵 Track Order</div>
+<a href="order-history.html">← My Orders</a>
+</div>
+
+<div class="container">
+
+<!-- TIMER -->
+<div class="timer-box">
+<h3>⏱️ Estimated Delivery Time</h3>
+<div class="timer-number" id="timer">30:00</div>
+<div class="timer-label">minutes remaining</div>
+</div>
+
+<!-- MAP -->
+<div class="map-box">
+<div class="map-road">
+<div class="map-road-fill"></div>
+</div>
+<div class="bike">🛵</div>
+<div class="map-label label-start">📍 Restaurant</div>
+<div class="map-label label-end">🏠 Your Home</div>
+<div class="eta-badge">🟢 On the Way</div>
+</div>
+
+<!-- DELIVERY PERSON -->
+<div class="delivery-card">
+<div class="delivery-avatar">👨</div>
+<div class="delivery-info">
+<h3 id="driverName">Ravi Kumar</h3>
+<p>⭐ 4.8 · 🛵 Delivery Partner</p>
+<p id="driverPhone" style="color:#ff5722;font-weight:bold;">📞 +91 98765 43210</p>
+</div>
+<button class="call-btn" onclick="callDriver()">📞 Call</button>
+</div>
+
+<!-- TRACKING STEPS -->
+<div class="tracking-card">
+<h3>📍 Live Order Tracking</h3>
+<div class="track-steps">
+<div class="track-line"></div>
+
+<div class="track-step">
+<div class="step-dot done">✓</div>
+<div class="step-title done">✅ Order Placed</div>
+<div class="step-time" id="time1"></div>
+</div>
+
+<div class="track-step">
+<div class="step-dot done">✓</div>
+<div class="step-title done">✅ Order Confirmed</div>
+<div class="step-time" id="time2"></div>
+</div>
+
+<div class="track-step">
+<div class="step-dot done">✓</div>
+<div class="step-title done">✅ Food Being Prepared</div>
+<div class="step-time" id="time3"></div>
+</div>
+
+<div class="track-step">
+<div class="step-dot active">🛵</div>
+<div class="step-title active">🛵 Out for Delivery</div>
+<div class="step-time">On the way to your location...</div>
+</div>
+
+<div class="track-step">
+<div class="step-dot" style="background:#eee;">🏠</div>
+<div class="step-title pending">🏠 Delivered</div>
+<div class="step-time">Estimated: <span id="etaTime"></span></div>
+</div>
+
+</div>
+</div>
+
+<!-- ORDER SUMMARY -->
+<div class="order-summary">
+<h3>🧾 Order Summary</h3>
+<div id="orderItems"></div>
+<div class="summary-total">
+<span>Total Paid</span>
+<span id="orderTotal">₹0</span>
+</div>
+</div>
+
+</div>
+
+<script>
+
+if(!localStorage.getItem("userEmail")){
+window.location.href = "login.html";
+}
+
+// Set timestamps
+const now = new Date();
+const fmt = d => d.toLocaleTimeString("en-IN", { hour:"2-digit", minute:"2-digit" });
+
+document.getElementById("time1").innerText = fmt(new Date(now - 25*60000));
+document.getElementById("time2").innerText = fmt(new Date(now - 22*60000));
+document.getElementById("time3").innerText = fmt(new Date(now - 15*60000));
+
+const eta = new Date(now.getTime() + 30*60000);
+document.getElementById("etaTime").innerText = fmt(eta);
+
+// Countdown timer
+let totalSeconds = 30 * 60;
+
+function updateTimer(){
+const mins = Math.floor(totalSeconds / 60);
+const secs = totalSeconds % 60;
+document.getElementById("timer").innerText =
+String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+if(totalSeconds > 0) totalSeconds--;
+}
+
+updateTimer();
+setInterval(updateTimer, 1000);
+
+// Load last order from server
+const email = localStorage.getItem("userEmail");
+
+fetch("http://localhost:5000/orders/" + email)
+.then(res => res.json())
+.then(orders => {
+if(orders.length === 0) return;
+
+const last = orders[orders.length - 1];
+const container = document.getElementById("orderItems");
+container.innerHTML = "";
+
+if(last.items && last.items.length > 0){
+last.items.forEach(item => {
+container.innerHTML += `
+<div class="summary-row">
+<span>${item.name}</span>
+<span>₹${item.price}</span>
+</div>`;
+});
+}
+
+document.getElementById("orderTotal").innerText = "₹" + last.total;
+})
+.catch(() => {
+document.getElementById("orderItems").innerHTML =
+`<div style="color:gray;text-align:center;padding:10px;">Could not load order</div>`;
+});
+
+// Random delivery person
+const drivers = [
+{ name:"Ravi Kumar", phone:"+91 98765 43210" },
+{ name:"Suresh Reddy", phone:"+91 91234 56789" },
+{ name:"Arun Sharma", phone:"+91 87654 32109" }
+];
+
+const driver = drivers[Math.floor(Math.random() * drivers.length)];
+document.getElementById("driverName").innerText = driver.name;
+document.getElementById("driverPhone").innerText = "📞 " + driver.phone;
+
+function callDriver(){
+alert("Calling " + driver.name + "...\n" + driver.phone);
+}
+
+</script>
+</body>
+</html>

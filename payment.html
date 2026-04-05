@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Payment</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+body{
+font-family:Arial;
+background:#f4f4f4;
+margin:0;
+}
+
+.navbar{
+background:#ff5722;
+color:white;
+padding:15px 25px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:10px;
+position:sticky;
+top:0;
+z-index:100;
+box-shadow:0 2px 8px rgba(0,0,0,0.2);
+}
+
+.navbar .brand{ font-size:20px; font-weight:bold; }
+
+.navbar a{
+color:white;
+text-decoration:none;
+margin-left:20px;
+font-weight:bold;
+font-size:14px;
+}
+
+.container{
+padding:20px;
+max-width:600px;
+margin:0 auto;
+}
+
+h2{ margin-bottom:20px; color:#333; }
+
+/* ORDER SUMMARY */
+.summary-card{
+background:white;
+border-radius:12px;
+padding:15px;
+margin-bottom:20px;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.summary-card h3{
+color:#ff5722;
+margin-bottom:12px;
+font-size:16px;
+border-bottom:1px solid #eee;
+padding-bottom:8px;
+}
+
+.summary-item{
+display:flex;
+justify-content:space-between;
+font-size:14px;
+padding:5px 0;
+color:#555;
+}
+
+.summary-total{
+display:flex;
+justify-content:space-between;
+font-size:16px;
+font-weight:bold;
+color:#333;
+margin-top:10px;
+padding-top:10px;
+border-top:2px solid #eee;
+}
+
+/* PAYMENT METHODS */
+.payment-card{
+background:white;
+border-radius:12px;
+padding:15px;
+margin-bottom:20px;
+box-shadow:0 2px 8px rgba(0,0,0,0.1);
+}
+
+.payment-card h3{
+color:#ff5722;
+margin-bottom:15px;
+font-size:16px;
+border-bottom:1px solid #eee;
+padding-bottom:8px;
+}
+
+.payment-option{
+display:flex;
+align-items:center;
+gap:12px;
+padding:14px;
+border:2px solid #eee;
+border-radius:10px;
+margin-bottom:10px;
+cursor:pointer;
+transition:all 0.2s;
+}
+
+.payment-option:hover{
+border-color:#ff5722;
+background:#fff8f6;
+}
+
+.payment-option.selected{
+border-color:#ff5722;
+background:#fff3f0;
+}
+
+.payment-option input[type="radio"]{
+accent-color:#ff5722;
+width:18px;
+height:18px;
+}
+
+.payment-icon{ font-size:24px; }
+
+.payment-info{ flex:1; }
+
+.payment-info strong{
+display:block;
+font-size:15px;
+color:#333;
+}
+
+.payment-info span{
+font-size:12px;
+color:gray;
+}
+
+/* UPI INPUT */
+.upi-input{
+display:none;
+margin-top:10px;
+}
+
+.upi-input input{
+width:100%;
+padding:10px;
+border:1px solid #ddd;
+border-radius:8px;
+font-size:14px;
+outline:none;
+}
+
+.upi-input input:focus{ border-color:#ff5722; }
+
+/* CARD INPUTS */
+.card-inputs{
+display:none;
+margin-top:10px;
+}
+
+.card-inputs input{
+width:100%;
+padding:10px;
+border:1px solid #ddd;
+border-radius:8px;
+font-size:14px;
+outline:none;
+margin-bottom:8px;
+}
+
+.card-inputs input:focus{ border-color:#ff5722; }
+
+.card-row{
+display:flex;
+gap:10px;
+}
+
+.card-row input{ flex:1; }
+
+/* BUTTONS */
+.btn-pay{
+width:100%;
+padding:15px;
+background:#ff5722;
+color:white;
+border:none;
+border-radius:10px;
+font-size:16px;
+font-weight:bold;
+cursor:pointer;
+margin-bottom:12px;
+transition:background 0.2s;
+}
+
+.btn-pay:hover{ background:#e64a19; }
+
+.btn-cancel{
+width:100%;
+padding:13px;
+background:white;
+color:#ff5722;
+border:2px solid #ff5722;
+border-radius:10px;
+font-size:15px;
+font-weight:bold;
+cursor:pointer;
+transition:all 0.2s;
+}
+
+.btn-cancel:hover{
+background:#fff0ed;
+}
+
+/* SPINNER */
+.spinner{
+display:none;
+margin:15px auto;
+width:35px;
+height:35px;
+border:4px solid #f3f3f3;
+border-top:4px solid #ff5722;
+border-radius:50%;
+animation:spin 0.8s linear infinite;
+}
+
+@keyframes spin{
+0%{ transform:rotate(0deg); }
+100%{ transform:rotate(360deg); }
+}
+
+/* SUCCESS POPUP */
+.popup-overlay{
+display:none;
+position:fixed;
+top:0; left:0;
+width:100%; height:100%;
+background:rgba(0,0,0,0.5);
+z-index:999;
+justify-content:center;
+align-items:center;
+}
+
+.popup-box{
+background:white;
+border-radius:16px;
+padding:30px;
+text-align:center;
+max-width:320px;
+width:90%;
+animation:popIn 0.3s ease;
+}
+
+@keyframes popIn{
+0%{ transform:scale(0.8); opacity:0; }
+100%{ transform:scale(1); opacity:1; }
+}
+
+.popup-box .tick{
+font-size:60px;
+margin-bottom:10px;
+}
+
+.popup-box h3{
+color:#48c479;
+font-size:22px;
+margin-bottom:8px;
+}
+
+.popup-box p{
+color:gray;
+font-size:14px;
+margin-bottom:20px;
+}
+
+.popup-btn{
+padding:12px 30px;
+background:#ff5722;
+color:white;
+border:none;
+border-radius:8px;
+font-size:15px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.popup-btn:hover{ background:#e64a19; }
+
+@media(max-width:480px){
+.card-row{ flex-direction:column; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="navbar">
+<div class="brand">💳 Payment</div>
+<div>
+<a href="cart.html">← Back to Cart</a>
+</div>
+</div>
+
+<div class="container">
+<h2>Complete Your Order</h2>
+
+<!-- ORDER SUMMARY -->
+<div class="summary-card">
+<h3>🧾 Order Summary</h3>
+<div id="summaryItems"></div>
+<div class="summary-total">
+<span>Total Amount</span>
+<span id="summaryTotal">₹0</span>
+</div>
+</div>
+
+<!-- PAYMENT METHODS -->
+<div class="payment-card">
+<h3>💳 Select Payment Method</h3>
+
+<!-- UPI -->
+<div class="payment-option selected" onclick="selectPayment('upi', this)">
+<input type="radio" name="payment" value="upi" checked>
+<div class="payment-icon">📱</div>
+<div class="payment-info">
+<strong>UPI</strong>
+<span>Pay using Google Pay, PhonePe, Paytm</span>
+</div>
+</div>
+<div class="upi-input" id="upiInput" style="display:block;">
+<input type="text" id="upiId" placeholder="Enter UPI ID (e.g. name@upi)">
+</div>
+
+<!-- CARD -->
+<div class="payment-option" onclick="selectPayment('card', this)">
+<input type="radio" name="payment" value="card">
+<div class="payment-icon">💳</div>
+<div class="payment-info">
+<strong>Credit / Debit Card</strong>
+<span>Visa, Mastercard, Rupay</span>
+</div>
+</div>
+<div class="card-inputs" id="cardInputs">
+<input type="text" placeholder="Card Number" maxlength="16">
+<input type="text" placeholder="Cardholder Name">
+<div class="card-row">
+<input type="text" placeholder="MM/YY" maxlength="5">
+<input type="text" placeholder="CVV" maxlength="3">
+</div>
+</div>
+
+<!-- COD -->
+<div class="payment-option" onclick="selectPayment('cod', this)">
+<input type="radio" name="payment" value="cod">
+<div class="payment-icon">💵</div>
+<div class="payment-info">
+<strong>Cash on Delivery</strong>
+<span>Pay when your order arrives</span>
+</div>
+</div>
+
+</div>
+
+<!-- PAY BUTTON -->
+<button class="btn-pay" onclick="processPayment()">🔒 Pay Now</button>
+<div class="spinner" id="spinner"></div>
+<button class="btn-cancel" onclick="cancelPayment()">✕ Cancel Payment</button>
+
+</div>
+
+<!-- SUCCESS POPUP -->
+<div class="popup-overlay" id="popupOverlay">
+<div class="popup-box">
+<div class="tick">✅</div>
+<h3>Order Placed!</h3>
+<p>Your food is being prepared. You can track your order in Order History.</p>
+<button class="popup-btn" onclick="goToOrders()">View Orders</button>
+</div>
+</div>
+
+<script>
+
+// Page protection
+if(!localStorage.getItem("userEmail")){
+window.location.href = "login.html";
+}
+
+const cart = JSON.parse(localStorage.getItem("cart")) || [];
+const email = localStorage.getItem("userEmail");
+
+// If cart is empty, go back to cart
+if(cart.length === 0){
+window.location.href = "cart.html";
+}
+
+// Display order summary
+function loadSummary(){
+const summaryItems = document.getElementById("summaryItems");
+const summaryTotal = document.getElementById("summaryTotal");
+
+// Group items
+const grouped = {};
+cart.forEach(item => {
+if(grouped[item.name]){
+grouped[item.name].qty++;
+} else {
+grouped[item.name] = { ...item, qty:1 };
+}
+});
+
+let rawTotal = 0;
+summaryItems.innerHTML = "";
+
+Object.values(grouped).forEach(item => {
+rawTotal += item.price * item.qty;
+summaryItems.innerHTML += `
+<div class="summary-item">
+<span>${item.name} x${item.qty}</span>
+<span>₹${item.price * item.qty}</span>
+</div>
+`;
+});
+
+// ✅ FIX: Read discount saved from cart.html
+const discount   = parseInt(localStorage.getItem("appliedDiscount")) || 0;
+const coupon     = localStorage.getItem("appliedCoupon") || "";
+const finalTotal = parseInt(localStorage.getItem("finalTotal")) || rawTotal;
+
+if(discount > 0){
+summaryItems.innerHTML += `
+<div class="summary-item" style="color:green; font-weight:bold;">
+<span>🎉 Discount (${coupon})</span>
+<span>− ₹${discount}</span>
+</div>
+`;
+}
+
+summaryTotal.innerText = "₹" + finalTotal;
+}
+
+loadSummary();
+
+// Select payment method
+function selectPayment(method, el){
+// Remove selected from all
+document.querySelectorAll(".payment-option").forEach(o => o.classList.remove("selected"));
+document.querySelectorAll(".payment-option input[type='radio']").forEach(r => r.checked = false);
+
+// Select clicked
+el.classList.add("selected");
+el.querySelector("input[type='radio']").checked = true;
+
+// Show/hide inputs
+document.getElementById("upiInput").style.display = method === "upi" ? "block" : "none";
+document.getElementById("cardInputs").style.display = method === "card" ? "block" : "none";
+}
+
+// Process payment
+async function processPayment(){
+
+const method = document.querySelector("input[name='payment']:checked").value;
+
+if(method === "upi"){
+const upiId = document.getElementById("upiId").value.trim();
+if(upiId === ""){
+alert("Please enter your UPI ID");
+return;
+}
+}
+
+document.getElementById("spinner").style.display = "block";
+document.querySelector(".btn-pay").disabled = true;
+
+// ✅ FIX: Use discounted finalTotal instead of raw cart total
+const total = parseInt(localStorage.getItem("finalTotal")) || cart.reduce((sum, item) => sum + item.price, 0);
+
+try{
+
+const res = await fetch("http://localhost:5000/place-order", {
+method:"POST",
+headers:{ "Content-Type":"application/json" },
+body:JSON.stringify({ email, items:cart, total })
+});
+
+const data = await res.json();
+
+document.getElementById("spinner").style.display = "none";
+document.querySelector(".btn-pay").disabled = false;
+
+if(data.message === "Order Placed Successfully"){
+localStorage.removeItem("cart");
+localStorage.removeItem("appliedDiscount");
+localStorage.removeItem("appliedCoupon");
+localStorage.removeItem("finalTotal");
+document.getElementById("popupOverlay").style.display = "flex";
+}
+
+} catch(error){
+document.getElementById("spinner").style.display = "none";
+document.querySelector(".btn-pay").disabled = false;
+alert("Server not running");
+}
+
+}
+
+// Cancel payment
+function cancelPayment(){
+if(confirm("Are you sure you want to cancel the payment?")){
+window.location.href = "cart.html";
+}
+}
+
+// Go to orders after success
+function goToOrders(){
+window.location.href = "order-history.html";
+}
+
+</script>
+</body>
+</html>

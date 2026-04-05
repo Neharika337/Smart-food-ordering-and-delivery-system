@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Panel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+
+*{ box-sizing:border-box; margin:0; padding:0; }
+
+body{
+font-family:Arial;
+background:#f4f4f4;
+margin:0;
+}
+
+.navbar{
+background:#1a1a2e;
+color:white;
+padding:15px 25px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:10px;
+position:sticky;
+top:0;
+z-index:100;
+box-shadow:0 2px 8px rgba(0,0,0,0.3);
+}
+
+.navbar .brand{ font-size:20px; font-weight:bold; color:white; }
+
+.navbar .admin-badge{
+background:#ff5722;
+color:white;
+padding:4px 12px;
+border-radius:20px;
+font-size:12px;
+font-weight:bold;
+}
+
+.logout-btn{
+background:#ff5722;
+color:white;
+border:none;
+padding:8px 16px;
+border-radius:6px;
+cursor:pointer;
+font-size:13px;
+font-weight:bold;
+}
+
+.logout-btn:hover{ background:#e64a19; }
+
+.container{
+padding:20px;
+max-width:1000px;
+margin:0 auto;
+}
+
+/* STATS */
+.stats{
+display:grid;
+grid-template-columns:repeat(auto-fill, minmax(180px, 1fr));
+gap:15px;
+margin-bottom:25px;
+}
+
+.stat-card{
+background:white;
+padding:20px;
+border-radius:12px;
+text-align:center;
+box-shadow:0 2px 8px rgba(0,0,0,0.08);
+border-left:4px solid #ff5722;
+}
+
+.stat-card .stat-number{
+font-size:28px;
+font-weight:bold;
+color:#ff5722;
+}
+
+.stat-card .stat-label{
+font-size:13px;
+color:gray;
+margin-top:5px;
+}
+
+/* FILTER */
+.filter-bar{
+display:flex;
+gap:10px;
+margin-bottom:20px;
+flex-wrap:wrap;
+align-items:center;
+}
+
+.filter-bar label{
+font-weight:bold;
+color:#333;
+font-size:14px;
+}
+
+.filter-bar select{
+padding:9px 14px;
+border:2px solid #ddd;
+border-radius:8px;
+font-size:14px;
+outline:none;
+cursor:pointer;
+}
+
+.filter-bar select:focus{ border-color:#ff5722; }
+
+/* ORDER CARD */
+.order-card{
+background:white;
+padding:18px;
+margin-bottom:15px;
+border-radius:12px;
+box-shadow:0 2px 8px rgba(0,0,0,0.08);
+border-left:4px solid #ff5722;
+}
+
+.order-header{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:12px;
+flex-wrap:wrap;
+gap:8px;
+}
+
+.order-header h4{ color:#ff5722; font-size:16px; }
+
+.order-email{
+font-size:13px;
+color:#555;
+background:#f0f0f0;
+padding:4px 10px;
+border-radius:20px;
+}
+
+.order-date{ font-size:12px; color:gray; }
+
+.items-table{
+width:100%;
+border-collapse:collapse;
+margin-bottom:12px;
+}
+
+.items-table th{
+background:#1a1a2e;
+color:white;
+padding:8px;
+text-align:left;
+font-size:13px;
+}
+
+.items-table td{
+padding:8px;
+border-bottom:1px solid #eee;
+font-size:13px;
+}
+
+.items-table tr:last-child td{ border-bottom:none; }
+
+.order-footer{
+display:flex;
+justify-content:space-between;
+align-items:center;
+flex-wrap:wrap;
+gap:10px;
+}
+
+.order-total{
+font-weight:bold;
+font-size:15px;
+color:#333;
+}
+
+/* STATUS SELECT */
+.status-wrap{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.status-wrap label{
+font-size:13px;
+font-weight:bold;
+color:#555;
+}
+
+.status-select{
+padding:8px 12px;
+border:2px solid #ff5722;
+border-radius:8px;
+font-size:13px;
+font-weight:bold;
+color:#ff5722;
+outline:none;
+cursor:pointer;
+background:white;
+}
+
+.update-btn{
+padding:8px 16px;
+background:#ff5722;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-size:13px;
+font-weight:bold;
+}
+
+.update-btn:hover{ background:#e64a19; }
+
+.update-btn.saved{
+background:#48c479;
+}
+
+/* STATUS BADGE */
+.status-badge{
+padding:4px 12px;
+border-radius:20px;
+font-size:12px;
+font-weight:bold;
+}
+
+.badge-preparing{ background:#fff3e0; color:#ff5722; }
+.badge-out{ background:#e3f2fd; color:#1976d2; }
+.badge-delivered{ background:#e8f5e9; color:#48c479; }
+.badge-placed{ background:#f3e5f5; color:#9c27b0; }
+
+/* SPINNER */
+.spinner-wrap{
+display:flex;
+justify-content:center;
+margin-top:60px;
+}
+
+.spinner{
+width:40px;
+height:40px;
+border:5px solid #f3f3f3;
+border-top:5px solid #ff5722;
+border-radius:50%;
+animation:spin 0.8s linear infinite;
+}
+
+@keyframes spin{
+0%{ transform:rotate(0deg); }
+100%{ transform:rotate(360deg); }
+}
+
+.empty-msg{
+text-align:center;
+color:gray;
+padding:60px 20px;
+font-size:16px;
+}
+
+@media(max-width:600px){
+.order-footer{ flex-direction:column; align-items:flex-start; }
+.stats{ grid-template-columns:repeat(2, 1fr); }
+}
+
+</style>
+</head>
+<body>
+
+<div class="navbar">
+<div>
+<div class="brand">🍔 FoodMenu</div>
+</div>
+<div style="display:flex;align-items:center;gap:12px;">
+<span class="admin-badge">👨‍💼 ADMIN</span>
+<button class="logout-btn" onclick="adminLogout()">Logout</button>
+</div>
+</div>
+
+<div class="container">
+<h2 style="margin-bottom:20px;color:#333;">Admin Panel — All Orders</h2>
+
+<!-- STATS -->
+<div class="stats" id="stats"></div>
+
+<!-- FILTER -->
+<div class="filter-bar">
+<label>Filter by Status:</label>
+<select id="filterStatus" onchange="filterOrders()">
+<option value="all">All Orders</option>
+<option value="Preparing">Preparing</option>
+<option value="Out for Delivery">Out for Delivery</option>
+<option value="Delivered">Delivered</option>
+</select>
+</div>
+
+<!-- ORDERS -->
+<div id="ordersContainer">
+<div class="spinner-wrap"><div class="spinner"></div></div>
+</div>
+</div>
+
+<script>
+
+// Admin protection
+if(localStorage.getItem("adminLoggedIn") !== "true"){
+window.location.href = "admin-login.html";
+}
+
+let allOrders = [];
+
+function adminLogout(){
+localStorage.removeItem("adminLoggedIn");
+window.location.href = "admin-login.html";
+}
+
+function getStatusBadge(status){
+if(status === "Preparing") return `<span class="status-badge badge-preparing">🍳 Preparing</span>`;
+if(status === "Out for Delivery") return `<span class="status-badge badge-out">🚴 Out for Delivery</span>`;
+if(status === "Delivered") return `<span class="status-badge badge-delivered">✅ Delivered</span>`;
+return `<span class="status-badge badge-placed">📋 Order Placed</span>`;
+}
+
+function buildStats(orders){
+const total = orders.length;
+const preparing = orders.filter(o => o.status === "Preparing").length;
+const outForDelivery = orders.filter(o => o.status === "Out for Delivery").length;
+const delivered = orders.filter(o => o.status === "Delivered").length;
+// ✅ FIX: Use finalTotal (discounted) if available, else fallback to total
+const revenue = orders.reduce((sum, o) => sum + (o.finalTotal || o.total), 0);
+
+document.getElementById("stats").innerHTML = `
+<div class="stat-card"><div class="stat-number">${total}</div><div class="stat-label">Total Orders</div></div>
+<div class="stat-card"><div class="stat-number">${preparing}</div><div class="stat-label">Preparing</div></div>
+<div class="stat-card"><div class="stat-number">${outForDelivery}</div><div class="stat-label">Out for Delivery</div></div>
+<div class="stat-card"><div class="stat-number">${delivered}</div><div class="stat-label">Delivered</div></div>
+<div class="stat-card"><div class="stat-number">₹${revenue}</div><div class="stat-label">Total Revenue</div></div>
+`;
+}
+
+function filterOrders(){
+const filter = document.getElementById("filterStatus").value;
+const filtered = filter === "all" ? allOrders : allOrders.filter(o => o.status === filter);
+renderOrders(filtered);
+}
+
+function renderOrders(orders){
+const container = document.getElementById("ordersContainer");
+container.innerHTML = "";
+
+if(orders.length === 0){
+container.innerHTML = `<div class="empty-msg">📦 No orders found</div>`;
+return;
+}
+
+[...orders].reverse().forEach((order, i) => {
+
+const div = document.createElement("div");
+div.className = "order-card";
+
+let itemRows = "";
+if(order.items && order.items.length > 0){
+order.items.forEach(item => {
+itemRows += `<tr><td>${item.name}</td><td>₹${item.price}</td></tr>`;
+});
+} else {
+itemRows = `<tr><td colspan="2">No item details</td></tr>`;
+}
+
+div.innerHTML = `
+<div class="order-header">
+<h4>Order #${orders.length - i}</h4>
+<span class="order-email">👤 ${order.email}</span>
+<span class="order-date">📅 ${new Date(order.date).toLocaleString()}</span>
+</div>
+<table class="items-table">
+<thead><tr><th>Item</th><th>Price</th></tr></thead>
+<tbody>${itemRows}</tbody>
+</table>
+<div class="order-footer">
+<div class="order-total">Total: ₹${order.total}</div>
+<div class="status-wrap">
+<label>Status:</label>
+<select class="status-select" id="status-${order._id}">
+<option value="Preparing" ${order.status === "Preparing" ? "selected" : ""}>🍳 Preparing</option>
+<option value="Out for Delivery" ${order.status === "Out for Delivery" ? "selected" : ""}>🚴 Out for Delivery</option>
+<option value="Delivered" ${order.status === "Delivered" ? "selected" : ""}>✅ Delivered</option>
+</select>
+<button class="update-btn" id="btn-${order._id}" onclick="updateStatus('${order._id}')">Update</button>
+</div>
+</div>
+`;
+
+container.appendChild(div);
+});
+}
+
+function updateStatus(orderId){
+const newStatus = document.getElementById("status-" + orderId).value;
+const btn = document.getElementById("btn-" + orderId);
+
+btn.innerText = "Saving...";
+btn.disabled = true;
+
+fetch("http://localhost:5000/update-status/" + orderId, {
+method:"POST",
+headers:{ "Content-Type":"application/json" },
+body:JSON.stringify({ status: newStatus })
+})
+.then(res => res.json())
+.then(data => {
+if(data.message === "Status Updated"){
+btn.innerText = "✔ Saved!";
+btn.classList.add("saved");
+// Update local data
+const order = allOrders.find(o => o._id === orderId);
+if(order) order.status = newStatus;
+buildStats(allOrders);
+setTimeout(() => {
+btn.innerText = "Update";
+btn.classList.remove("saved");
+btn.disabled = false;
+}, 2000);
+}
+})
+.catch(() => {
+btn.innerText = "Update";
+btn.disabled = false;
+alert("Server not running");
+});
+}
+
+// Load all orders
+fetch("http://localhost:5000/admin/orders")
+.then(res => res.json())
+.then(orders => {
+allOrders = orders;
+buildStats(orders);
+renderOrders(orders);
+})
+.catch(() => {
+document.getElementById("ordersContainer").innerHTML =
+`<div class="empty-msg">❌ Error loading orders. Is server running?</div>`;
+});
+
+</script>
+</body>
+</html>
